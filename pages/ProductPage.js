@@ -7,7 +7,7 @@ export class ProductPage {
     this.productPrice = page.getByTestId('unit-price');
   }
 
-  async addProductToCart() {
+  async addToCartButtonClick() {
     await this.addToCartButton.click();
   }
 
