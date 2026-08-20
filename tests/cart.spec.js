@@ -1,25 +1,28 @@
 import { test, expect } from '@playwright/test';
+import { HomePage } from '../pages/HomePage';
+import { ProductPage } from '../pages/ProductPage';
+import { CartPage } from '../pages/CartPage';
 
 test('Verify cart displays added item', async ({ page }) => {
-  await page.goto('https://practicesoftwaretesting.com/');
+  const homePage = new HomePage(page);
+  await homePage.goTo();
 
-  const availableProduct = page
-    .locator('a.card')
-    .filter({ hasNot: page.getByTestId('out-of-stock') })
-    .first();
+  await homePage.clickFirstAvailableProductCard();
 
-  const name = await availableProduct.getByTestId('product-name').innerText();
-  const price = await availableProduct.getByTestId('product-price').innerText();
+  const productPage = new ProductPage(page);
 
-  await availableProduct.click();
+  const name = await productPage.getProductName();
+  const price = await productPage.getProductPrice();
+  const expectedProductPrice = `$${price}`;
 
-  await page.getByTestId('add-to-cart').click();
+  await productPage.addToCartButtonClick();
+  await productPage.goToCart();
 
-  await page.getByRole('link', { name: 'cart' }).click();
+  const cartPage = new CartPage(page);
 
-  await expect(page.getByTestId('product-price')).toHaveText(price);
-  await expect(page.getByTestId('product-title')).toHaveText(name);
-  await expect(page.getByTestId('product-quantity')).toHaveValue('1');
-  await expect(page.getByTestId('line-price')).toHaveText(price);
-  await expect(page.getByTestId('cart-total')).toHaveText(price);
+  await expect(cartPage.itemLinePrice).toHaveText(expectedProductPrice);
+  await expect(cartPage.itemName).toHaveText(name);
+  await expect(cartPage.itemQuantity).toHaveValue('1');
+  await expect(cartPage.itemLinePrice).toHaveText(expectedProductPrice);
+  await expect(cartPage.cartTotalPrice).toHaveText(expectedProductPrice);
 });
