@@ -19,5 +19,4 @@ export class HomePage {
       .first()
       .click();
   }
-
 }
