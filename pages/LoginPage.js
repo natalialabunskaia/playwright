@@ -31,6 +31,12 @@ export class LoginPage {
     await this.loginButton.click();
   }
 
+  async login(email, password) {
+    await this.fillEmailInput(email);
+    await this.fillPasswordInput(password);
+    await this.clickLoginButton();
+  }
+
   async clickRegisterLink() {
     await this.registerLink.click();
   }
