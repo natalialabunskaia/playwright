@@ -1,4 +1,4 @@
-import { getRandomInt } from "../helpers/getRandomInt";
+import { getRandomInt } from "../helpers/getRandom";
 
 export class HomePage {
   constructor(page) {
@@ -23,7 +23,7 @@ export class HomePage {
       .click();
   }
 
-  async getAvailableCardsNames() {
+  async getAvailableCardNames() {
     const availableCards = this.productCards.filter({
       hasNot: this.page.getByTestId('out-of-stock'),
     });
@@ -31,21 +31,6 @@ export class HomePage {
     await availableCards.first().waitFor();
 
     return await availableCards.getByTestId('product-name').allTextContents();
-  }
-
-  async getRandomAvailableCardName() {
-    const names = await this.getAvailableCardsNames();
-    const max = names.length;
-    const randomCardIndex = getRandomInt(max);
-    return names[randomCardIndex];
-  }
-
-  async clickRandomAvailableCard() {
-    const cadrdName = await this.getRandomAvailableCardName();
-    const randomCard = this.page
-      .getByTestId('product-name')
-      .getByText(cadrdName.trim(), { exact: true });
-    await randomCard.click();
   }
 
   async clickOnCard(productName) {

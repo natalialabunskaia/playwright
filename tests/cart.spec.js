@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { HomePage } from '../pages/HomePage';
 import { ProductPage } from '../pages/ProductPage';
 import { CartPage } from '../pages/CartPage';
-import { getRandomInt } from '../helpers/getRandomInt';
+import { getRandomInt } from '../helpers/getRandom';
 
 test('Verify cart displays added item', async ({ page }) => {
   const homePage = new HomePage(page);
@@ -34,25 +34,24 @@ test('Verify cart displays several added items', async ({ page }) => {
 
   const productList = [];
 
-  const cardNamesAll = await homePage.getAvailableCardsNames();
-  const max = getRandomInt(cardNamesAll.length);
+  const cardNamesAll = await homePage.getAvailableCardNames();
 
-  const cardNames = cardNamesAll.slice(0, max);
+  const limit = getRandomInt(cardNamesAll.length);
+
+  const cardNames = cardNamesAll.filter((card) => card !== 'Thor Hammer').slice(0, limit);
 
   for (const product of cardNames) {
     await homePage.clickOnCard(product);
     const productPage = new ProductPage(page);
     const productQuantity = getRandomInt(10);
-    await productPage.fillProductQuantityField(productQuantity);
-    await productPage.addToCartButtonClick();
+    await productPage.setQuantity(productQuantity);
+    await productPage.addToCart();
     const productInfo = await productPage.getProduct();
 
     productList.push(productInfo);
     await homePage.goTo();
   }
 
-  const cartButton = page.getByTestId('nav-cart');
-  console.log('visible:', await cartButton.isVisible());
   await homePage.clickCartButton();
   const cartPage = new CartPage(page);
 

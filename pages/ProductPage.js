@@ -10,7 +10,7 @@ export class ProductPage {
 
   }
 
-  async addToCartButtonClick() {
+  async addToCart() {
     await this.addToCartButton.click();
     await this.toast.waitFor({state: 'visible'});
   }
@@ -45,7 +45,7 @@ async getProduct() {
   };
 }
 
-  async fillProductQuantityField(quantity) {
+  async setQuantity(quantity) {
     await this.productInputQuantity.fill(quantity.toString());
   }
 }
