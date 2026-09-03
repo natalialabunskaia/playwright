@@ -4,6 +4,8 @@ import { LoginPage } from '../pages/LoginPage';
 import { AccountPage } from '../pages/AccountPage';
 import { RegisterPage } from '../pages/RegisterPage';
 import { ForgotPasswordPage } from '../pages/ForgotPasswordPage';
+import { errors } from '../test-data/errors';
+import { USER_EMAIL, USER_PASSWORD } from '../test-data/env';
 
 let loginPage;
 
@@ -16,9 +18,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('User can log in with valid email and password', async ({ page }) => {
-  await loginPage.fillEmailInput('customer@practicesoftwaretesting.com');
-  await loginPage.fillPasswordInput('welcome01');
-  await loginPage.clickLoginButton();
+
+  await loginPage.login(USER_EMAIL, USER_PASSWORD);
 
   const accountPage = new AccountPage(page);
 
@@ -57,43 +58,31 @@ test('Forgot your password link is visible and navigates to the forgot password 
 test('Email field shows required validation when left empty', async ({
   page,
 }) => {
-  await loginPage.fillEmailInput('');
-  await loginPage.fillPasswordInput('welcome01');
-  await loginPage.clickLoginButton();
+  await loginPage.login('', 'welcome01');
 
   await expect(loginPage.emailErrorContainer).toBeVisible();
-  await expect(loginPage.emailErrorText).toHaveText('Email is required');
+  await expect(loginPage.emailErrorText).toHaveText(errors.EMAIL_REQUIRED_ERROR);
 });
 
 test('Password field shows required validation when left empty', async ({
   page,
 }) => {
-  await loginPage.fillEmailInput('customer@practicesoftwaretesting.com');
-  await loginPage.fillPasswordInput('');
-  await loginPage.clickLoginButton();
+  await loginPage.login(USER_EMAIL, '');
 
   await expect(loginPage.passwordErrorContainer).toBeVisible();
-  await expect(loginPage.passwordErrorText).toHaveText('Password is required');
+  await expect(loginPage.passwordErrorText).toHaveText(errors.PASSWORD_REQUIRED_ERROR);
 });
 
 test('User cannot log in with an incorrect email', async ({ page }) => {
-  await loginPage.fillEmailInput('customer@practicesoftwaretesting');
-  await loginPage.fillPasswordInput('welcome01');
-  await loginPage.clickLoginButton();
+  await loginPage.login('customer@practicesoftwaretesting', USER_PASSWORD);
 
   await expect(loginPage.loginErrorContainer).toBeVisible();
-  await expect(loginPage.loginErrorText).toHaveText(
-    'Invalid email or password',
-  );
+  await expect(loginPage.loginErrorText).toHaveText(errors.INVALID_LOGIN_ERROR);
 });
 
 test('User cannot log in with an incorrect password', async ({ page }) => {
-  await loginPage.fillEmailInput('customer@practicesoftwaretesting.com');
-  await loginPage.fillPasswordInput('welcome');
-  await loginPage.clickLoginButton();
+  await loginPage.login(USER_EMAIL, 'password');
 
   await expect(loginPage.loginErrorContainer).toBeVisible();
-  await expect(loginPage.loginErrorText).toHaveText(
-    'Invalid email or password',
-  );
+  await expect(loginPage.loginErrorText).toHaveText(errors.INVALID_LOGIN_ERROR);
 });

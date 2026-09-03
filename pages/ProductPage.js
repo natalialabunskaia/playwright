@@ -5,10 +5,14 @@ export class ProductPage {
     this.cartLink = page.getByRole('link', { name: 'cart' });
     this.productName = page.getByTestId('product-name');
     this.productPrice = page.getByTestId('unit-price');
+    this.productInputQuantity = page.getByTestId('quantity');
+    this.toast = page.locator('#toast-container > *').first();
+
   }
 
-  async addToCartButtonClick() {
+  async addToCart() {
     await this.addToCartButton.click();
+    await this.toast.waitFor({state: 'visible'});
   }
 
   async goToCart() {
@@ -21,5 +25,27 @@ export class ProductPage {
 
   async getProductPrice() {
     return this.productPrice.innerText();
+  }
+
+  async getProductQuantity() {
+    return this.productInputQuantity.inputValue();
+  }
+
+async getProduct() {
+  const name = await this.getProductName();
+  const price = await this.getProductPrice();
+  const quantity = await this.getProductQuantity();
+  const linePrice = (price * quantity).toFixed(2);
+
+  return {
+    name,
+    price: `$${price}`,
+    quantity,
+    linePrice: `$${linePrice}`
+  };
+}
+
+  async setQuantity(quantity) {
+    await this.productInputQuantity.fill(quantity.toString());
   }
 }
